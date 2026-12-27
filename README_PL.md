@@ -75,11 +75,14 @@ if (wifi.available() > 0) {
     const String command = wifi.readText();
     if (command == "FORWARD") {
         Serial.println("Jazda do przodu");
+        if (!SEND_TEXT(wifi, "ACK:FORWARD\n")) {
+            Serial.println("Blad wysylania odpowiedzi TCP");
+        }
     }
 }
 ```
 
-`readText()` pobiera jedną komendę; puste linie są pomijane. Serwer obsługuje jednego klienta TCP naraz. Kolejka mieści 8 komend, a pojedyncza linia maksymalnie 256 bajtów. Nadmiar jest odrzucany, a `hasReadOverflow()` zgłasza przepełnienie; wyzeruj flagę przez `clearReadOverflow()`. `end()` zatrzymuje serwer i punkt dostępowy.
+`readText()` pobiera jedną komendę; puste linie są pomijane. Makro `SEND_TEXT(obiektWiFi, tekst)` wysyła tekst przez `sendTcpText()` do aktualnie połączonego klienta TCP i zwraca `true` tylko wtedy, gdy cały tekst został zapisany. Sprawdź wynik, aby wykryć brak klienta lub błąd zapisu. Tekst jest wysyłany dokładnie w podanej postaci, więc dodaj `\n`, jeśli aplikacja ma odebrać wiadomość zakończoną nową linią. Serwer obsługuje jednego klienta TCP naraz. Kolejka mieści 8 komend, a pojedyncza linia maksymalnie 256 bajtów. Nadmiar jest odrzucany, a `hasReadOverflow()` zgłasza przepełnienie; wyzeruj flagę przez `clearReadOverflow()`. `end()` zatrzymuje serwer i punkt dostępowy.
 
 ## Punkt dostępowy z własną stroną HTML
 
@@ -122,7 +125,7 @@ Trasy można dodawać przed uruchomieniem serwera lub po nim. Dostępne metody o
 ### WiFi i punkt dostępowy
 
 - `begin(ssid, password, tcpPort = 23)` uruchamia AP i serwer TCP; `end()` je zatrzymuje.
-- `available()`, `readText()`, `clearBuffer()`, `hasReadOverflow()`, `clearReadOverflow()`.
+- `available()`, `readText()`, `sendTcpText(text)`, `clearBuffer()`, `hasReadOverflow()`, `clearReadOverflow()`.
 - `connect(ssid, password, timeoutMs = 15000)` łączy się i czeka maksymalnie zadany czas; `0` oznacza oczekiwanie bez limitu.
 - `connectAsync(ssid, password)` rozpoczyna łączenie bez czekania i zwraca `false`, gdy SSID jest puste.
 - `waitForConnection(timeoutMs = 15000)`, `disconnect()`, `isConnected()`, `status()`.

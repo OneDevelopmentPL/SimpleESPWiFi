@@ -75,11 +75,14 @@ if (wifi.available() > 0) {
     const String command = wifi.readText();
     if (command == "FORWARD") {
         Serial.println("Moving forward");
+        if (!SEND_TEXT(wifi, "ACK:FORWARD\n")) {
+            Serial.println("Failed to send TCP response");
+        }
     }
 }
 ```
 
-`readText()` removes and returns one command; blank lines are ignored. The server handles one TCP client at a time. The queue holds 8 commands and each line is limited to 256 bytes. Overflowed input is discarded and reported by `hasReadOverflow()`; clear the flag with `clearReadOverflow()`. Call `end()` to stop the TCP server and access point.
+`readText()` removes and returns one command; blank lines are ignored. The `SEND_TEXT(wifiObject, text)` macro writes text through `sendTcpText()` to the currently connected TCP client and returns `true` only if the full text was written. Check the result to detect a disconnected client or write failure. The text is sent exactly as provided, so include `\n` when the app expects a newline-terminated message. The server handles one TCP client at a time. The queue holds 8 commands and each line is limited to 256 bytes. Overflowed input is discarded and reported by `hasReadOverflow()`; clear the flag with `clearReadOverflow()`. Call `end()` to stop the TCP server and access point.
 
 ## Start an access point with an HTML page
 
@@ -136,7 +139,7 @@ Available server helpers include `on()`, `onNotFound()`, `send()`, `sendHtml()`,
 ### WiFi station and access point
 
 - `begin(ssid, password, tcpPort = 23)` starts an AP and TCP server; `end()` stops them.
-- `available()`, `readText()`, `clearBuffer()`, `hasReadOverflow()`, `clearReadOverflow()`.
+- `available()`, `readText()`, `sendTcpText(text)`, `clearBuffer()`, `hasReadOverflow()`, `clearReadOverflow()`.
 - `connect(ssid, password, timeoutMs = 15000)` connects and waits up to the timeout; `0` waits indefinitely.
 - `connectAsync(ssid, password)` starts a connection without waiting and returns `false` if the SSID is empty.
 - `waitForConnection(timeoutMs = 15000)`, `disconnect()`, `isConnected()`, `status()`.

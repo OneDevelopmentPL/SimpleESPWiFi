@@ -61,6 +61,17 @@ String SimpleESPWifi::readText() {
     return message;
 }
 
+bool SimpleESPWifi::sendTcpText(const String& text) {
+    if (!tcpClient.connected()) {
+        return false;
+    }
+
+    return tcpClient.write(
+        reinterpret_cast<const uint8_t*>(text.c_str()),
+        text.length()
+    ) == text.length();
+}
+
 void SimpleESPWifi::clearBuffer() {
     for (String& message : tcpMessages) {
         message = "";

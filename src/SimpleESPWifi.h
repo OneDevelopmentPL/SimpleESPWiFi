@@ -39,6 +39,7 @@ public:
     void end();
     int available();
     String readText();
+    bool sendTcpText(const String& text);
     void clearBuffer();
     bool hasReadOverflow() const;
     void clearReadOverflow();
@@ -135,5 +136,7 @@ private:
     void registerRoute(const Route& route);
     void registerDefaultHtmlRoute();
 };
+
+#define SEND_TEXT(wifiClient, text) ((wifiClient).sendTcpText((text)))
 
 #endif
